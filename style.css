@@ -1,0 +1,34 @@
+/* Additional styles for the Mount Kitanglad incident page.
+   The existing page also uses Tailwind classes from its CDN link. */
+html { scroll-behavior: smooth; }
+img { max-width: 100%; }
+button:focus-visible, a:focus-visible { outline: 3px solid #1d6f42; outline-offset: 2px; }
+
+
+#leafletMap { font-family: inherit; }
+#leafletMap .leaflet-control-attribution { font-size: 10px; }
+#leafletMap .leaflet-control-scale-line { border-color: #475569; color: #334155; background: rgba(255,255,255,.85); }
+.incident-marker-shell { background: transparent; border: 0; }
+.incident-marker { display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; border: 2px solid #fff; border-radius: 50% 50% 50% 0; background: var(--marker-color); box-shadow: 0 3px 10px var(--marker-ring); color: white; font-size: 14px; font-weight: 800; transform: rotate(-45deg); }
+.incident-marker > span { transform: rotate(45deg); }
+.incident-popup { min-width: 190px; color: #0f172a; }
+.incident-popup h3 { margin: 7px 0 4px; font-size: 14px; font-weight: 700; }
+.incident-popup p { margin: 4px 0; font-size: 12px; line-height: 1.45; }
+.incident-popup-category { display: inline-block; border-radius: 999px; background: #f1f5f9; padding: 2px 8px; font-size: 10px; font-weight: 700; }
+.incident-popup-location { color: #64748b; }
+.weather-from-report { margin-top: 7px; border: 0; border-radius: 7px; background: #0369a1; padding: 7px 10px; color: white; font-size: 11px; font-weight: 700; cursor: pointer; }
+.weather-from-report:hover { background: #075985; }
+#weatherSubmit:disabled { opacity: .65; cursor: wait; }
+
+
+
+/* Softer, more colorful highland palette */
+body.bg-slate-50 {
+  background: linear-gradient(132deg, #c7e3d3 0%, #c9e2f2 52%, #f6dfbf 100%) fixed !important;
+}
+body > header.bg-white {
+  background: linear-gradient(100deg, #e1f0d8 0%, #dcefeb 54%, #e0e8ff 100%);
+}
+#mapSection {
+  background: linear-gradient(145deg, #ffffff 0%, #edf6ff 60%, #edf7ef 100%);
+}
