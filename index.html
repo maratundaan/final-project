@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mount Kitanglad Patrol: Incident Report using StreetMap</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              50: '#f2f7f4',
+              100: '#e0ece4',
+              200: '#c2d9cb',
+              600: '#1d6f42',
+              700: '#165834',
+              800: '#12462a',
+              900: '#0f3923',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-forest-600 selection:text-white">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
+      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-forest-600 bg-forest-50 border border-forest-200 px-2.5 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-forest-600 animate-pulse"></span>
+            Community incident watch · Bukidnon highlands
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            Mount Kitanglad Patrol: Incident Report using StreetMap
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
+            Report basura, blocked trails, slippery paths, and safety concerns. Choose an area, add details, then view its pin on the street map.
+          </p>
+        </div>
+
+        <div class="flex-shrink-0 pt-1">
+          <button
+            id="openReportBtn"
+            type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-forest-600 hover:bg-forest-700 active:scale-[0.99] text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Make a report
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Stat Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+        <div class="bg-forest-50/70 border border-forest-100 rounded-xl px-4 py-3 flex items-center justify-between">
+          <div>
+            <div id="statReportsCount" class="text-2xl font-extrabold text-forest-700">5</div>
+            <div id="statReportsLabel" class="text-xs font-medium text-slate-600">sample reports</div>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-white border border-forest-100 flex items-center justify-center text-forest-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-forest-50/70 border border-forest-100 rounded-xl px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-2xl font-extrabold text-forest-700">4</div>
+            <div class="text-xs font-medium text-slate-600">incident types</div>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-white border border-forest-100 flex items-center justify-center text-forest-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-forest-50/70 border border-forest-100 rounded-xl px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-2xl font-extrabold text-forest-700">1</div>
+            <div class="text-xs font-medium text-slate-600">interactive street map</div>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-white border border-forest-100 flex items-center justify-center text-forest-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+    <!-- Toast Notification Banner -->
+    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-3 text-sm max-w-sm">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
+      <span id="toastText">Report added to map.</span>
+    </div>
+
+    <!-- 1. Trail Incident Map Section -->
+    <section id="mapSection" aria-labelledby="mapHeading" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="mapHeading" class="text-lg sm:text-xl font-bold text-slate-900">Trail incident map</h2>
+            <span class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">Mount Kitanglad Range · Street map · Bukidnon highlands</span>
+          </div>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Choose “View map pin” on a report to see its place, photo, and approximate map location. Drag to pan or use + / − to zoom.
+          </p>
+        </div>
+
+        <!-- 3 Layer Toggle Buttons -->
+        <div class="inline-flex flex-wrap bg-slate-100 p-1 rounded-xl border border-slate-200 self-start" role="group" aria-label="Map layer toggle">
+          <button
+            type="button"
+            data-layer="street"
+            class="layer-btn bg-white text-slate-900 shadow-sm font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition cursor-pointer"
+          >
+            OpenStreetMap
+          </button>
+          <button
+            type="button"
+            data-layer="topo"
+            class="layer-btn text-slate-600 hover:text-slate-900 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition cursor-pointer"
+          >
+            Topographic trail
+          </button>
+          <button
+            type="button"
+            data-layer="satellite"
+            class="layer-btn text-slate-600 hover:text-slate-900 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition cursor-pointer"
+          >
+            Satellite
+          </button>
+        </div>
+      </div>
+
+      <!-- Self-Contained Interactive Map Viewport -->
+      <div id="mapViewport" class="relative w-full h-[380px] sm:h-[460px] rounded-xl overflow-hidden border border-slate-200 bg-[#e8efe9] select-none touch-none cursor-grab active:cursor-grabbing">
+        <!-- Base Interactive Canvas Map (StreetMap / Topographic Trail / Satellite Terrain + Optional OSM Tile Underlay) -->
+        <canvas id="mapCanvas" class="hidden" aria-hidden="true"></canvas>
+        <div id="leafletMap" class="absolute inset-0 z-0" aria-label="Interactive OpenStreetMap of Mount Kitanglad"></div>
+
+        <!-- Interactive DOM Pin Overlay Layer -->
+        <div id="mapPinsLayer" class="hidden"></div>
+
+        <!-- Active Pin Popup Card -->
+        <div id="mapPopup" class="hidden absolute z-30 w-72 sm:w-80 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden pointer-events-auto transition-all">
+          <div class="relative h-28 bg-slate-100">
+            <img id="popupPhoto" src="" alt="Incident area view" class="w-full h-full object-cover" />
+            <button
+              id="closePopupBtn"
+              type="button"
+              aria-label="Close pin details"
+              class="absolute top-2 right-2 w-7 h-7 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center cursor-pointer"
+            >
+              ✕
+            </button>
+            <span id="popupBadge" class="absolute bottom-2 left-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full border shadow-xs">
+              Basura
+            </span>
+          </div>
+          <div class="p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium">
+              <span id="popupArea">📍 Mossy forest and ridge</span>
+              <span id="popupTime">18 min ago</span>
+            </div>
+            <h3 id="popupTitle" class="text-sm font-bold text-slate-900 leading-snug">
+              Plastic wrappers near rest area
+            </h3>
+            <p id="popupDesc" class="text-xs text-slate-600 leading-relaxed">
+              Sample report · litter observed beside the trail.
+            </p>
+            <div id="popupCoords" class="pt-1 text-[11px] font-mono text-slate-400">
+              Approx. 8.1245° N, 124.9185° E
+            </div>
+          </div>
+        </div>
+
+        <!-- Top-Left Map Location Pill -->
+        <div class="absolute top-3 left-3 z-20 bg-white/90 backdrop-blur-xs border border-slate-200/90 rounded-xl px-3 py-1.5 shadow-xs pointer-events-none">
+          <div class="text-xs font-bold text-slate-900">Mount Kitanglad Range</div>
+          <div id="mapModeSubtitle" class="text-[11px] text-slate-600">StreetMap · Bukidnon highlands</div>
+        </div>
+
+        <!-- Top-Right Zoom Controls (+ / − / Reset) -->
+        <div class="absolute top-3 right-3 z-20 flex flex-col bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <button
+            id="zoomInBtn"
+            type="button"
+            aria-label="Zoom in"
+            title="Zoom in"
+            class="w-9 h-9 flex items-center justify-center text-slate-800 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg border-b border-slate-200 cursor-pointer"
+          >
+            +
+          </button>
+          <button
+            id="zoomOutBtn"
+            type="button"
+            aria-label="Zoom out"
+            title="Zoom out"
+            class="w-9 h-9 flex items-center justify-center text-slate-800 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg border-b border-slate-200 cursor-pointer"
+          >
+            −
+          </button>
+          <button
+            id="resetViewBtn"
+            type="button"
+            aria-label="Reset map view"
+            title="Reset map view"
+            class="w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 text-xs font-bold cursor-pointer"
+          >
+            ⌂
+          </button>
+        </div>
+
+
+
+      </div>
+
+      <p id="mapTileStatus" class="mt-2 text-xs text-slate-500" role="status" aria-live="polite">Map tiles are loading…</p>
+      <section id="weatherPanel" class="mt-5 rounded-2xl border border-sky-200 bg-sky-50/70 p-4 sm:p-5" aria-labelledby="weatherHeading">
+        <div class="grid gap-5 lg:grid-cols-[1fr_1.2fr] lg:items-start">
+          <div>
+            <h3 id="weatherHeading" class="text-base font-bold text-slate-900">Live weather for the selected location</h3>
+            <p class="mt-1 text-sm text-slate-600">Click the map or a report pin to choose a location, then retrieve current conditions from OpenWeather.</p>
+            <p id="weatherLocationLabel" class="mt-2 text-xs font-semibold text-sky-900">Selected: Mount Kitanglad Range (8.1180, 124.9095)</p>
+            <form id="weatherForm" class="mt-3 space-y-2">
+              <label for="weatherApiKey" class="block text-xs font-semibold text-slate-700">OpenWeather API key</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="weatherApiKey" type="password" autocomplete="off" spellcheck="false" aria-describedby="weatherKeyHelp weatherStatus" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="Paste your API key for this session" />
+                <button id="weatherSubmit" type="submit" class="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800">Get weather</button>
+              </div>
+              <p id="weatherKeyHelp" class="text-xs text-slate-500">The key stays in this page session and is not written into the project files. Get a key from your instructor or OpenWeather. Source: <a class="underline" href="https://openweathermap.org/api/current" target="_blank" rel="noopener noreferrer">OpenWeather Current Weather API</a>.</p>
+            </form>
+            <p id="weatherStatus" class="mt-2 min-h-5 text-sm text-slate-700" role="status" aria-live="polite">Choose a location and enter an API key to load live weather.</p>
+          </div>
+          <div id="weatherResults" class="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-live="polite">
+            <div class="col-span-full rounded-xl border border-sky-100 bg-white/80 p-4 text-sm text-slate-500">Live conditions will appear here.</div>
+          </div>
+        </div>
+      </section>
+      <!-- Color-coded Legend -->
+      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs sm:text-sm text-slate-600">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <span class="inline-flex items-center gap-2 font-medium text-slate-800">
+            <span class="w-3 h-3 rounded-full bg-emerald-600 ring-2 ring-emerald-100"></span>
+            Basura
+          </span>
+          <span class="inline-flex items-center gap-2 font-medium text-slate-800">
+            <span class="w-3 h-3 rounded-full bg-amber-500 ring-2 ring-amber-100"></span>
+            Trail
+          </span>
+          <span class="inline-flex items-center gap-2 font-medium text-slate-800">
+            <span class="w-3 h-3 rounded-full bg-blue-600 ring-2 ring-blue-100"></span>
+            Ulan / slippery
+          </span>
+          <span class="inline-flex items-center gap-2 font-medium text-slate-800">
+            <span class="w-3 h-3 rounded-full bg-red-600 ring-2 ring-red-100"></span>
+            Danger / safety
+          </span>
+        </div>
+        <span class="text-xs text-slate-500">Mountain terrain · pins show approximate spots · red means safety danger</span>
+      </div>
+    </section>
+
+    <!-- 2. Recent Reports Section -->
+    <section aria-labelledby="reportsHeading" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-baseline gap-2.5">
+          <h2 id="reportsHeading" class="text-lg sm:text-xl font-bold text-slate-900">Recent reports</h2>
+          <span id="updatesCountBadge" class="text-xs font-semibold text-forest-700 bg-forest-50 border border-forest-200 px-2.5 py-0.5 rounded-full">
+            5 updates
+          </span>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="filterBar" class="flex flex-wrap gap-1.5" role="group" aria-label="Filter reports by category">
+          <button type="button" data-filter="all" class="filter-pill bg-forest-600 text-white border-forest-600 border text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer">
+            All
+          </button>
+          <button type="button" data-filter="basura" class="filter-pill bg-white text-slate-700 hover:bg-slate-100 border-slate-200 border text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer">
+            Basura
+          </button>
+          <button type="button" data-filter="trail" class="filter-pill bg-white text-slate-700 hover:bg-slate-100 border-slate-200 border text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer">
+            Trail
+          </button>
+          <button type="button" data-filter="weather" class="filter-pill bg-white text-slate-700 hover:bg-slate-100 border-slate-200 border text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer">
+            Weather
+          </button>
+          <button type="button" data-filter="safety" class="filter-pill bg-white text-slate-700 hover:bg-slate-100 border-slate-200 border text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer">
+            Safety
+          </button>
+        </div>
+      </div>
+
+      <!-- Report Cards Grid -->
+      <div id="reportsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Show all reports action -->
+      <div class="flex justify-center pt-2">
+        <button
+          id="showAllReportsBtn"
+          type="button"
+          class="inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+        >
+          <span>Show all reports</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Three Info Cards -->
+    <section aria-label="Safety guidelines and how it works" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Card 1: Keep reports clear and safe -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-extrabold flex items-center justify-center mb-3">
+            !
+          </div>
+          <h3 class="text-base font-bold text-slate-900 mb-1.5">Keep reports clear and safe</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Describe what you saw and where. Avoid putting faces or private details in photos. Do not approach hazards to take a picture.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 2: For urgent emergencies -->
+      <div class="bg-red-50/60 border border-red-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="w-9 h-9 rounded-xl bg-red-100 border border-red-200 text-red-700 font-extrabold flex items-center justify-center mb-3">
+            ✚
+          </div>
+          <h3 class="text-base font-bold text-slate-900 mb-1.5">For urgent emergencies</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            Keep away from landslides, loose rocks, and other hazards. Contact local emergency services or a Mount Kitanglad guide for help.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 3: How this project works -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center gap-2.5 mb-2.5">
+          <div class="w-9 h-9 rounded-xl bg-forest-50 border border-forest-200 text-forest-700 font-extrabold flex items-center justify-center">
+            ✓
+          </div>
+          <h3 class="text-base font-bold text-slate-900">How this project works</h3>
+        </div>
+        <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+          A person submits the incident, chooses its type and approximate location, and can add a photo. The report then appears on the street map.
+        </p>
+        <ol class="space-y-2 text-xs sm:text-sm">
+          <li class="flex items-start gap-2.5">
+            <span class="font-extrabold text-forest-700 bg-forest-50 border border-forest-200 px-1.5 py-0.5 rounded text-xs">01</span>
+            <span class="text-slate-700"><strong class="text-slate-900">Choose an incident:</strong> Pick litter, trail obstruction, weather, or safety.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="font-extrabold text-forest-700 bg-forest-50 border border-forest-200 px-1.5 py-0.5 rounded text-xs">02</span>
+            <span class="text-slate-700"><strong class="text-slate-900">Set the location:</strong> Select the nearest trail area in the report form.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="font-extrabold text-forest-700 bg-forest-50 border border-forest-200 px-1.5 py-0.5 rounded text-xs">03</span>
+            <span class="text-slate-700"><strong class="text-slate-900">View the map pin:</strong> Choose a report to view its approximate map location and photo.</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. Mountain and Trail Views Gallery -->
+    <section aria-labelledby="galleryHeading" class="space-y-4">
+      <div>
+        <h2 id="galleryHeading" class="text-lg sm:text-xl font-bold text-slate-900">Mountain and trail views</h2>
+        <p class="text-sm text-slate-600">
+          Real Mount Kitanglad and Kitanglad Range photographs. Click a photo to enlarge it.
+        </p>
+      </div>
+
+      <div id="galleryGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-6 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Mount Kitanglad Patrol · Community Incident Watch (Bukidnon Highlands)</span>
+      <span>Interactive OpenStreetMap · Bukidnon Trail & Watershed Reference</span>
+    </div>
+  </footer>
+
+  <!-- Interactive "+ Make a report" Modal -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h2 id="reportModalTitle" class="text-lg font-bold text-slate-900">Make an incident report</h2>
+          <p class="text-xs text-slate-500">Pin an approximate trail report onto Mount Kitanglad StreetMap</p>
+        </div>
+        <button id="closeReportModalBtn" type="button" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="reportForm" class="space-y-4 mt-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="incidentType" class="block text-xs font-semibold text-slate-700 mb-1">Incident type</label>
+            <select id="incidentType" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-forest-600">
+              <option value="basura">Basura (litter)</option>
+              <option value="trail">Trail (obstruction)</option>
+              <option value="weather">Weather (rain / slippery)</option>
+              <option value="safety">Safety (danger / hazard)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="incidentArea" class="block text-xs font-semibold text-slate-700 mb-1">Nearest trail area</label>
+            <select id="incidentArea" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-forest-600">
+              <option value="Mossy forest and ridge">Mossy forest and ridge</option>
+              <option value="Mount Kitanglad trail">Mount Kitanglad trail</option>
+              <option value="Waterfall and watershed">Waterfall and watershed</option>
+              <option value="Other / nearby">Other / nearby</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="incidentTitle" class="block text-xs font-semibold text-slate-700 mb-1">Short summary</label>
+          <input
+            id="incidentTitle"
+            type="text"
+            required
+            maxlength="80"
+            placeholder="e.g., Muddy trail washout near camp marker"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600"
+          />
+        </div>
+
+        <div>
+          <label for="incidentDetails" class="block text-xs font-semibold text-slate-700 mb-1">Details</label>
+          <textarea
+            id="incidentDetails"
+            rows="3"
+            required
+            maxlength="240"
+            placeholder="Describe what you saw and where. Do not approach hazards to take photos."
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Photo (optional upload or trail reference preset)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="photoPreset" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-forest-600">
+              <option value="auto">Use area reference view</option>
+              <option value="mossy">Preset: Mossy forest canopy</option>
+              <option value="ridge">Preset: Kitanglad ridge panorama</option>
+              <option value="sunrise">Preset: Sunrise summit trail</option>
+            </select>
+            <label class="flex items-center justify-center gap-2 border border-dashed border-slate-300 hover:border-forest-600 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 cursor-pointer bg-slate-50">
+              <svg class="w-4 h-4 text-forest-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span id="fileLabelText">Upload photo...</span>
+              <input id="photoUpload" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button id="cancelReportBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white text-sm font-semibold shadow-sm cursor-pointer">
+            Submit & view map pin
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Enlarging Mountain/Trail Photos -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Enlarged mountain view">
+    <div class="relative max-w-4xl w-full flex flex-col items-center">
+      <button id="closeLightboxBtn" type="button" class="self-end mb-2 bg-white/15 hover:bg-white/25 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">
+        Close ✕
+      </button>
+      <img id="lightboxImg" src="" alt="Enlarged Mount Kitanglad view" class="max-h-[78vh] w-auto rounded-2xl shadow-2xl border border-white/15 object-contain" />
+      <p id="lightboxCaption" class="mt-3 text-sm text-slate-200 text-center font-medium"></p>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="script.js"></script>
+  <script src="leaflet-weather.js"></script>
+</body>
+</html>
